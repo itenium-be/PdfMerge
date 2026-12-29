@@ -1,6 +1,7 @@
 import type { getDocument as GetDocument } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import type { LoadedDoc } from './load'
+import { oneAtATime } from './oneAtATime'
 
 /* pdf.js is the heaviest thing here: it only loads once a page actually needs a thumbnail. */
 let pdfjs: Promise<{ getDocument: typeof GetDocument }> | null = null
@@ -14,6 +15,9 @@ const library = () => {
 
 const documents = new Map<string, Awaited<ReturnType<typeof openTask>>>()
 const thumbs = new Map<string, Promise<string>>()
+
+/* Rendering every page of a long document at once freezes the tab for seconds. */
+const enqueue = oneAtATime()
 
 /* pdf.js takes ownership of the buffer it is handed, so it gets a copy of bytes pdf-lib still needs. */
 const openTask = async (doc: LoadedDoc) => {
@@ -30,12 +34,12 @@ const open = async (doc: LoadedDoc) => {
   return task.promise
 }
 
-/** Renders one page to a PNG data URL, once per page and width for the lifetime of the tab. */
+/** Renders one page to a PNG URL, once per page and width for the lifetime of the tab. */
 export function thumbnail(doc: LoadedDoc, pageNumber: number, width: number): Promise<string> {
   const key = doc.kind === 'pdf' ? `${doc.id}:${pageNumber}:${width}` : doc.id
   let pending = thumbs.get(key)
   if (!pending) {
-    pending = doc.kind === 'pdf' ? render(doc, pageNumber, width) : asImage(doc)
+    pending = doc.kind === 'pdf' ? enqueue(() => render(doc, pageNumber, width)) : asImage(doc)
     thumbs.set(key, pending)
   }
   return pending
@@ -54,5 +58,7 @@ async function render(doc: LoadedDoc, pageNumber: number, width: number): Promis
   canvas.width = Math.ceil(viewport.width)
   canvas.height = Math.ceil(viewport.height)
   await page.render({ canvas, canvasContext: canvas.getContext('2d')!, viewport }).promise
-  return canvas.toDataURL('image/png')
+  const png = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'))
+  if (!png) throw new Error(`Page ${pageNumber} of ${doc.name} could not be drawn`)
+  return URL.createObjectURL(png)
 }
