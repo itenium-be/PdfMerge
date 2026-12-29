@@ -14,6 +14,7 @@ import { AddFileGlyph, GithubGlyph, IteniumLogo, Mark, MoonGlyph, RedoGlyph, Sun
 import { OutputTitle } from './OutputTitle'
 import { PageCard } from './PageCard'
 import { DetailRail } from './DetailRail'
+import { DownloadButton } from './DownloadButton'
 import { dropTarget } from './dropTarget'
 import type { DropTarget } from './dropTarget'
 import { useHistory } from './useHistory'
@@ -254,9 +255,7 @@ export function App() {
                       Remove split
                     </button>
                   )}
-                  <button className="btn btn-accent btn-sm" onClick={() => download(oi)} disabled={busy}>
-                    Download PDF
-                  </button>
+                  <DownloadButton onClick={() => download(oi)} disabled={busy} />
                 </div>
                 <div
                   className="pgrid"

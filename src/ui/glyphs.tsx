@@ -91,3 +91,10 @@ export const AddFileGlyph = () => (
     <path d="M14 3v5h5M12 11.5v6M9 14.5h6" />
   </svg>
 )
+
+export const DownloadGlyph = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 3v12M7 10l5 5 5-5" />
+    <path d="M4 20h16" />
+  </svg>
+)
