@@ -15,6 +15,7 @@ It runs entirely in the browser — no upload, no backend.
 | Fix pages     | Rotate or remove single pages, or a whole selection                                      |
 | Detail rail   | Where the selected page came from: source file, original page number, output, rotation   |
 | Verifying     | Every output is written, read back and checked (page count, size, rotation) before it downloads |
+| Clear         | Empty the canvas and start over; undo brings everything back                             |
 | Undo          | Ctrl+Z / Ctrl+Shift+Z over every edit                                                    |
 
 ## Commands

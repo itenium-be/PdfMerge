@@ -6,7 +6,7 @@ import { App } from '../src/ui/App'
 describe('app bar', () => {
   const html = renderToStaticMarkup(createElement(App))
 
-  it.each(['Undo', 'Redo', 'Add files'])('shows an icon next to the "%s" label', label => {
+  it.each(['Undo', 'Redo', 'Add files', 'Clear'])('shows an icon next to the "%s" label', label => {
     expect(html).toMatch(new RegExp(`<button[^>]*><svg[^>]*aria-hidden="true"(?:(?!</button>).)*</svg> ?${label}</button>`))
   })
 })

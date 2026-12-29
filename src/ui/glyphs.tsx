@@ -98,3 +98,10 @@ export const DownloadGlyph = () => (
     <path d="M4 20h16" />
   </svg>
 )
+
+export const EraserGlyph = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m7 20-4-4a1.5 1.5 0 0 1 0-2L13 4a1.5 1.5 0 0 1 2 0l5 5a1.5 1.5 0 0 1 0 2l-9 9Z" />
+    <path d="M8 9l7 7M7 20h14" />
+  </svg>
+)

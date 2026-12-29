@@ -9,7 +9,7 @@ import { verifyBuild } from '../pdf/verify'
 import { saveBytes } from '../pdf/download'
 import { applyTheme, initTheme } from '../state/theme'
 import type { Theme } from '../state/theme'
-import { AddFileGlyph, GithubGlyph, IteniumLogo, Mark, MoonGlyph, RedoGlyph, SunGlyph, UndoGlyph } from './glyphs'
+import { AddFileGlyph, EraserGlyph, GithubGlyph, IteniumLogo, Mark, MoonGlyph, RedoGlyph, SunGlyph, UndoGlyph } from './glyphs'
 import { OutputTitle } from './OutputTitle'
 import { PageCard } from './PageCard'
 import { DetailRail } from './DetailRail'
@@ -107,6 +107,17 @@ export function App() {
     setFocused(next.length ? Math.min(indices[0], next.length - 1) : null)
   }, [edit, pages])
 
+  const clear = () => {
+    edit([])
+    setFocused(null)
+    setNotice(null)
+  }
+
+  const step = useCallback((go: () => void) => {
+    go()
+    setSelected([])
+  }, [])
+
   const move = useCallback((from: number, { card, after }: DropTarget) => {
     const moving = selected.includes(from) ? selected : [from]
     if (moving.includes(card)) return
@@ -129,13 +140,11 @@ export function App() {
       if (!(e.ctrlKey || e.metaKey)) return
       if (e.key.toLowerCase() !== 'z') return
       e.preventDefault()
-      if (e.shiftKey) redo()
-      else undo()
-      setSelected([])
+      step(e.shiftKey ? redo : undo)
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
-  }, [redo, undo])
+  }, [redo, step, undo])
 
   const picker = useRef<HTMLInputElement>(null)
   const dragFrom = useRef<number | null>(null)
@@ -192,14 +201,22 @@ export function App() {
           <span>by itenium</span>
         </div>
         <span className="grow" />
-        <button className="btn btn-ghost btn-sm" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
+        <button className="btn btn-ghost btn-sm" onClick={() => step(undo)} disabled={!canUndo} title="Undo (Ctrl+Z)">
           <UndoGlyph /> Undo
         </button>
-        <button className="btn btn-ghost btn-sm" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
+        <button className="btn btn-ghost btn-sm" onClick={() => step(redo)} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
           <RedoGlyph /> Redo
         </button>
         <button className="btn btn-ghost btn-sm" onClick={pick} disabled={busy}>
           <AddFileGlyph /> Add files
+        </button>
+        <button
+          className="btn btn-ghost btn-sm"
+          onClick={clear}
+          disabled={busy || pages.length === 0}
+          title="Remove all pages"
+        >
+          <EraserGlyph /> Clear
         </button>
         <button
           className="btn btn-ghost btn-sm btn-icon"

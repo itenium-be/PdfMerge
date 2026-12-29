@@ -39,6 +39,51 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
+describe('clear', () => {
+  it('has nothing to clear on an empty workbench', () => {
+    expect(button('Clear').disabled).toBe(true)
+  })
+
+  it('empties the workbench', async () => {
+    await add('a.png', 'b.png')
+    expect(pages()).toEqual(['a.png', 'b.png'])
+    await click('Clear')
+    expect(pages()).toEqual([])
+    expect(button('Clear').disabled).toBe(true)
+  })
+
+  it('is undone and redone as one edit', async () => {
+    await add('a.png', 'b.png')
+    await click('Split before page 2')
+    await click('Clear')
+    await click('Undo')
+    expect(pages()).toEqual(['a.png', 'b.png'])
+    expect(host.querySelectorAll('.output')).toHaveLength(2)
+    await click('Redo')
+    expect(pages()).toEqual([])
+  })
+
+  it('can be undone after new files were added', async () => {
+    await add('a.png')
+    await click('Clear')
+    await add('b.png')
+    await click('Undo')
+    await click('Undo')
+    expect(pages()).toEqual(['a.png'])
+  })
+
+  it('leaves no selection behind when redone', async () => {
+    await add('a.png', 'b.png')
+    await click('Clear')
+    await click('Undo')
+    await act(async () => host.querySelector<HTMLInputElement>('[aria-label="Select page 1"]')!.click())
+    await act(async () => host.querySelector<HTMLInputElement>('[aria-label="Select page 2"]')!.click())
+    expect(host.querySelector('.actionbar')).not.toBeNull()
+    await click('Redo')
+    expect(host.querySelector('.actionbar')).toBeNull()
+  })
+})
+
 describe('remove', () => {
   it('can be undone when it took the last page of a document', async () => {
     await add('a.png', 'b.png')
