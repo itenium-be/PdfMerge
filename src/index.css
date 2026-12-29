@@ -215,12 +215,19 @@ a { color: inherit; }
 .dragging-files .blank .zone, .dragging-files .drop-hint { border-color: var(--accent); color: var(--accent); }
 
 @media (max-width: 900px) {
-  .work { grid-template-columns: 1fr; }
+  .work { grid-template-columns: minmax(0, 1fr); }
   .aside { border-left: 0; border-top: 1px solid var(--rule); }
   .aside .sticky { position: static; }
   .output .pgrid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }
 @media (max-width: 720px) {
-  .appbar { flex-wrap: wrap; row-gap: 8px; padding: 12px 16px; }
+  .appbar { flex-wrap: wrap; gap: 8px; padding: 12px 16px; }
+  .appbar .wordmark { flex-basis: 100%; }
+  .appbar .grow { display: none; }
+  .appbar .btn-icon { margin-left: auto; }
+  /* Clipped, not display: none — the label is still the button's accessible name. */
+  .btn .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .output .band .range { display: none; }
+  .aside { display: none; }
   .footer { flex-wrap: wrap; row-gap: 8px; padding: 12px 16px; }
 }

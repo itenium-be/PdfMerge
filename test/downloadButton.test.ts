@@ -5,5 +5,5 @@ import { DownloadButton } from '../src/ui/DownloadButton'
 
 it('shows an icon next to the "Download PDF" label', () => {
   const html = renderToStaticMarkup(createElement(DownloadButton, { onClick: () => {}, disabled: false }))
-  expect(html).toMatch(/<button[^>]*><svg[^>]*aria-hidden="true".*<\/svg> ?Download PDF<\/button>/)
+  expect(html).toMatch(/<button[^>]*><svg[^>]*aria-hidden="true".*<\/svg> ?<span class="label">Download PDF<\/span><\/button>/)
 })

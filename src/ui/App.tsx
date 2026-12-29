@@ -9,7 +9,7 @@ import { verifyBuild } from '../pdf/verify'
 import { saveBytes } from '../pdf/download'
 import { applyTheme, initTheme } from '../state/theme'
 import type { Theme } from '../state/theme'
-import { AddFileGlyph, EraserGlyph, GithubGlyph, IteniumLogo, Mark, MoonGlyph, RedoGlyph, SunGlyph, UndoGlyph } from './glyphs'
+import { AddFileGlyph, EraserGlyph, GithubGlyph, IteniumLogo, JoinGlyph, Mark, MoonGlyph, RedoGlyph, SunGlyph, UndoGlyph } from './glyphs'
 import { OutputTitle } from './OutputTitle'
 import { PageCard } from './PageCard'
 import { DetailRail } from './DetailRail'
@@ -203,10 +203,10 @@ export function App() {
         <span className="grow" />
         <div className="btn-pair" role="group" aria-label="History">
           <button className="btn btn-ghost btn-sm" onClick={() => step(undo)} disabled={!canUndo} title="Undo (Ctrl+Z)">
-            <UndoGlyph /> Undo
+            <UndoGlyph /> <span className="label">Undo</span>
           </button>
           <button className="btn btn-ghost btn-sm" onClick={() => step(redo)} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
-            <RedoGlyph /> Redo
+            <RedoGlyph /> <span className="label">Redo</span>
           </button>
         </div>
         <button className="btn btn-ghost btn-sm" onClick={pick} disabled={busy}>
@@ -265,7 +265,7 @@ export function App() {
                   <span className="grow" />
                   {oi > 0 && (
                     <button className="btn btn-ghost btn-sm" onClick={() => edit(joinAt(pages, output.start))}>
-                      Remove split
+                      <JoinGlyph /> <span className="label">Remove split</span>
                     </button>
                   )}
                   <DownloadButton onClick={() => download(oi)} disabled={busy} />

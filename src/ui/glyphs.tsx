@@ -64,6 +64,14 @@ export const ScissorsGlyph = () => (
   </svg>
 )
 
+export const JoinGlyph = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 2v7M9 6l3 3 3-3" />
+    <path d="M12 22v-7M9 18l3-3 3 3" />
+    <path d="M4 12h16" />
+  </svg>
+)
+
 export const PencilGlyph = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M12 20h9" />
