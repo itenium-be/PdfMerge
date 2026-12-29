@@ -90,6 +90,10 @@ a { color: inherit; }
 .btn-ghost { border-color: var(--rule); color: var(--ink-2); }
 .btn-sm { height: 30px; padding: 0 10px; font-size: 12.5px; }
 .btn-icon { width: 30px; padding: 0; }
+.btn-pair { display: inline-flex; }
+.btn-pair .btn:first-child { border-radius: 5px 0 0 5px; }
+.btn-pair .btn:last-child { border-radius: 0 5px 5px 0; margin-left: -1px; }
+.btn-pair .btn:focus-visible { z-index: 1; }
 .btn svg { width: 15px; height: 15px; flex: none; }
 
 .footer { display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-top: 1px solid var(--rule);

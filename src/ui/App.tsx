@@ -201,12 +201,14 @@ export function App() {
           <span>by itenium</span>
         </div>
         <span className="grow" />
-        <button className="btn btn-ghost btn-sm" onClick={() => step(undo)} disabled={!canUndo} title="Undo (Ctrl+Z)">
-          <UndoGlyph /> Undo
-        </button>
-        <button className="btn btn-ghost btn-sm" onClick={() => step(redo)} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
-          <RedoGlyph /> Redo
-        </button>
+        <div className="btn-pair" role="group" aria-label="History">
+          <button className="btn btn-ghost btn-sm" onClick={() => step(undo)} disabled={!canUndo} title="Undo (Ctrl+Z)">
+            <UndoGlyph /> Undo
+          </button>
+          <button className="btn btn-ghost btn-sm" onClick={() => step(redo)} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
+            <RedoGlyph /> Redo
+          </button>
+        </div>
         <button className="btn btn-ghost btn-sm" onClick={pick} disabled={busy}>
           <AddFileGlyph /> Add files
         </button>

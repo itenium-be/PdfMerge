@@ -9,4 +9,10 @@ describe('app bar', () => {
   it.each(['Undo', 'Redo', 'Add files', 'Clear'])('shows an icon next to the "%s" label', label => {
     expect(html).toMatch(new RegExp(`<button[^>]*><svg[^>]*aria-hidden="true"(?:(?!</button>).)*</svg> ?${label}</button>`))
   })
+
+  it('joins undo and redo into one group', () => {
+    const group = html.match(/<div class="btn-pair" role="group" aria-label="History">(.*?)<\/div>/)?.[1] ?? ''
+    const labels = [...group.matchAll(/<button.*?<\/svg> ?([^<]*)<\/button>/g)].map(m => m[1])
+    expect(labels).toEqual(['Undo', 'Redo'])
+  })
 })
