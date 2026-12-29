@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview zoom: mockups</title>
+<link rel="stylesheet" href="../src/index.css">
+<style>
+  .mockbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 22px; background: var(--ink); color: var(--surface); font-size: 12.5px; }
+  .mockbar button { border: 1px solid color-mix(in srgb, var(--surface) 35%, transparent); background: 0; color: inherit; border-radius: 5px; padding: 4px 10px; }
+  .mockbar button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .mockbar p { margin: 0; flex-basis: 100%; opacity: .8; }
+  .mockbar label { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .shell { min-height: calc(100vh - 80px); }
+  .wide .shell { max-width: none; }
+  .output .pgrid { grid-template-columns: repeat(auto-fill, minmax(min(var(--card, 128px), 100%), 1fr)); }
+  [hidden] { display: none !important; }
+
+  .btn-pair .lvl { min-width: 46px; border-radius: 0; margin-left: -1px; font: 500 11.5px var(--mono); padding: 0 6px; }
+  .slide { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); }
+  .slide input { width: 110px; accent-color: var(--accent); }
+  .slide svg { flex: none; }
+  .seg .btn { border-radius: 0; margin-left: -1px; }
+  .seg .btn[aria-pressed='true'] { background: var(--sunk); color: var(--accent); }
+
+  dialog.look { border: 0; padding: 0; background: none; max-width: none; max-height: none; width: 100vw; height: 100vh; }
+  dialog.look[open] { display: grid; place-items: center; }
+  dialog.look::backdrop { background: rgb(16 17 22 / .78); }
+  .look .thumb { width: auto; height: 90vh; max-width: 90vw; box-shadow: 0 10px 40px rgb(0 0 0 / .5); }
+  .look .nav { position: fixed; top: 50%; width: 40px; height: 40px; padding: 0; }
+  .look .prev { left: 16px; } .look .next { right: 16px; }
+  .look .x { position: fixed; top: 16px; right: 16px; }
+</style>
+</head>
+<body>
+<div class="mockbar">
+  <strong>Mockup</strong>
+  <span id="tabs" style="display:contents"></span>
+  <label><input type="checkbox" id="wide"> Use full window width</label>
+  <p id="about"></p>
+</div>
+
+<div class="shell">
+  <header class="appbar">
+    <div class="wordmark"><h1>PDF Workbench</h1><span>by itenium</span></div>
+    <span class="grow"></span>
+    <button class="btn btn-ghost btn-sm">Undo</button>
+    <button class="btn btn-ghost btn-sm">Add files</button>
+    <button class="btn btn-ghost btn-sm">Clear</button>
+
+    <div class="btn-pair" data-v="A D" role="group" aria-label="Preview size">
+      <button class="btn btn-ghost btn-sm btn-icon" data-step="-1" title="Smaller previews" aria-label="Smaller previews">−</button>
+      <button class="btn btn-ghost btn-sm btn-icon" data-step="1" title="Larger previews" aria-label="Larger previews">+</button>
+    </div>
+
+    <label class="slide" data-v="B" title="Preview size">
+      <svg width="11" height="14" viewBox="0 0 11 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="9" height="12" rx="1"/></svg>
+      <input type="range" min="0" max="4" step="1" id="range" aria-label="Preview size">
+      <svg width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="14" height="18" rx="1"/></svg>
+    </label>
+
+    <div class="btn-pair seg" data-v="C" role="group" aria-label="Preview size">
+      <button class="btn btn-ghost btn-sm" data-size="1">S</button>
+      <button class="btn btn-ghost btn-sm" data-size="2">M</button>
+      <button class="btn btn-ghost btn-sm" data-size="4">L</button>
+    </div>
+
+    <button class="btn btn-ghost btn-sm btn-icon" id="theme" title="Light / dark" aria-label="Light / dark">◐</button>
+  </header>
+
+  <div class="work">
+    <div class="canvas">
+      <section class="output">
+        <div class="band"><span class="tag"><b>contract.pdf</b></span><span class="range">pages 1–8 · 8 pages</span><span class="grow"></span><button class="btn btn-ghost btn-sm">Download</button></div>
+        <div class="pgrid" id="grid"></div>
+      </section>
+      <button class="drop-hint">Drop more PDFs here</button>
+    </div>
+    <aside class="aside"><div class="sticky">
+      <p class="eyebrow">Page 1 of 8</p>
+      <div class="stage"><img class="thumb" id="rail" alt=""></div>
+      <h3>contract.pdf</h3>
+    </div></aside>
+  </div>
+</div>
+
+<dialog class="look" id="look">
+  <button class="btn nav prev" aria-label="Previous page">‹</button>
+  <img class="thumb" alt="">
+  <button class="btn nav next" aria-label="Next page">›</button>
+  <button class="btn x">Close</button>
+</dialog>
+
+<script>
+const SIZES = [100, 128, 180, 260, 400]
+const VARIANTS = {
+  A: ['− / + buttons', 'Five sizes, one click each. Buttons disable at the ends.'],
+  B: ['Slider', 'Same five sizes, dragged. Takes the most room in the bar.'],
+  C: ['S / M / L', 'Three sizes; the current one is always visible.'],
+  D: ['− / + and full page', 'A, plus: double-click a card, or hover it and click ⤢, to read one page at window height. Arrow keys move, Esc closes.'],
+}
+const $ = s => document.querySelector(s)
+const $$ = s => [...document.querySelectorAll(s)]
+let variant = 'A', size = 1, at = 0
+
+const art = n => {
+  const lines = Array.from({ length: 34 }, (_, i) =>
+    i % 9 === 8 ? '' : `<text x="50" y="${150 + i * 18}" font-size="11">${n}.${i + 1} The supplier delivers the services described in annex ${(i * n) % 7 + 1} within ${10 + i} working days.</text>`).join('')
+  return 'data:image/svg+xml,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 595 842" width="595" height="842" font-family="Georgia,serif" fill="#222"><rect width="595" height="842" fill="#fff"/><text x="50" y="90" font-size="26" font-weight="bold">Article ${n}: Terms</text>${lines}<text x="290" y="815" font-size="11">${n}</text></svg>`)
+}
+const pages = Array.from({ length: 8 }, (_, i) => art(i + 1))
+
+$('#grid').innerHTML = pages.map((src, i) => `
+  <article class="pcard" data-i="${i}">
+    <div class="ptools"><button data-look title="View full page" aria-label="View page ${i + 1}">⤢</button><button title="Rotate right">↻</button><button class="rm" title="Remove">✕</button></div>
+    <div class="frame"><img class="thumb" src="${src}" alt=""></div>
+    <div class="cap"><span class="file"><span class="dot" style="background:#E78200"></span><b>contract.pdf</b></span><span class="orig">page ${i + 1}<span class="seq">#${i + 1}</span></span></div>
+  </article>`).join('')
+$('#rail').src = pages[0]
+$('#tabs').innerHTML = Object.entries(VARIANTS).map(([k, [name]]) => `<button data-tab="${k}">${k} · ${name}</button>`).join('')
+
+function draw() {
+  document.documentElement.style.setProperty('--card', SIZES[size] + 'px')
+  $$('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === variant))
+  $$('[data-v]').forEach(e => { e.hidden = !e.dataset.v.split(' ').includes(variant) })
+  $$('[data-look]').forEach(e => { e.hidden = variant !== 'D' })
+  $$('[data-step]').forEach(b => { b.disabled = !SIZES[size + Number(b.dataset.step)] })
+  $$('[data-size]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.size) === size))
+  $('#range').value = size
+  $('#about').textContent = VARIANTS[variant][1]
+}
+function show(i) {
+  at = Math.max(0, Math.min(pages.length - 1, i))
+  $('#look img').src = pages[at]
+  if (!$('#look').open) $('#look').showModal()
+}
+$$('[data-tab]').forEach(b => { b.onclick = () => { variant = b.dataset.tab; if (variant === 'C' && ![1, 2, 4].includes(size)) size = size === 0 ? 1 : 2; draw() } })
+$$('[data-step]').forEach(b => { b.onclick = () => { size += Number(b.dataset.step); draw() } })
+$$('[data-size]').forEach(b => { b.onclick = () => { size = Number(b.dataset.size); draw() } })
+$$('[data-look]').forEach(b => { b.onclick = () => show(Number(b.closest('.pcard').dataset.i)) })
+$$('.pcard').forEach(c => { c.ondblclick = () => variant === 'D' && show(Number(c.dataset.i)) })
+$('#range').oninput = e => { size = Number(e.target.value); draw() }
+$('#wide').onchange = e => document.body.classList.toggle('wide', e.target.checked)
+$('#theme').onclick = () => { const d = document.documentElement.dataset; d.theme = d.theme === 'dark' ? 'light' : 'dark' }
+$('.look .prev').onclick = () => show(at - 1)
+$('.look .next').onclick = () => show(at + 1)
+$('.look .x').onclick = () => $('#look').close()
+$('#look').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close() }
+$('#look').onkeydown = e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1) }
+draw()
+</script>
+</body>
+</html>
