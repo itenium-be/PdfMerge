@@ -10,7 +10,7 @@ import { saveBytes } from '../pdf/download'
 import { forget } from '../pdf/thumbs'
 import { applyTheme, initTheme } from '../state/theme'
 import type { Theme } from '../state/theme'
-import { GithubGlyph, IteniumLogo, Mark, MoonGlyph, SunGlyph } from './glyphs'
+import { AddFileGlyph, GithubGlyph, IteniumLogo, Mark, MoonGlyph, RedoGlyph, SunGlyph, UndoGlyph } from './glyphs'
 import { OutputTitle } from './OutputTitle'
 import { PageCard } from './PageCard'
 import { DetailRail } from './DetailRail'
@@ -185,9 +185,15 @@ export function App() {
           <span>by itenium</span>
         </div>
         <span className="grow" />
-        <button className="btn btn-ghost btn-sm" onClick={undo} disabled={!canUndo}>Undo</button>
-        <button className="btn btn-ghost btn-sm" onClick={redo} disabled={!canRedo}>Redo</button>
-        <button className="btn btn-ghost btn-sm" onClick={pick} disabled={busy}>Add files</button>
+        <button className="btn btn-ghost btn-sm" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
+          <UndoGlyph /> Undo
+        </button>
+        <button className="btn btn-ghost btn-sm" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
+          <RedoGlyph /> Redo
+        </button>
+        <button className="btn btn-ghost btn-sm" onClick={pick} disabled={busy}>
+          <AddFileGlyph /> Add files
+        </button>
         <button
           className="btn btn-ghost btn-sm btn-icon"
           onClick={toggleTheme}
