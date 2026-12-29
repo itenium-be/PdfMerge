@@ -70,7 +70,8 @@ a { color: inherit; }
 /* ---------- chrome ---------- */
 .shell { max-width: 1240px; margin: 0 auto; background: var(--surface); border-inline: 1px solid var(--rule);
   min-height: 100vh; display: flex; flex-direction: column; }
-.appbar { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--rule); }
+.appbar { position: sticky; top: 0; z-index: 4; background: var(--surface);
+  display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--rule); }
 .wordmark { display: flex; align-items: baseline; gap: 9px; }
 .wordmark .mark { width: 21px; height: 21px; flex: none; align-self: center; }
 .wordmark h1 { font-size: 19px; font-weight: 800; }
