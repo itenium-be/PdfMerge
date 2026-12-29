@@ -118,6 +118,7 @@ a { color: inherit; }
 .output .band:hover .rename, .output .band .rename:focus-visible { opacity: 1; }
 .output .band .rename:hover { color: var(--ink); background: var(--surface); }
 .output .band .rename svg { width: 12px; height: 12px; }
+.output .band .rename-done { display: none; }
 .output .band .rename-field { width: 24ch; max-width: 40vw; border: 1px solid var(--accent); border-radius: 5px;
   background: var(--surface); color: var(--ink); font: 500 12px var(--mono); padding: 4px 7px; outline: 0; }
 .output .band .range { font: 400 11px var(--mono); color: var(--ink-3); }
@@ -227,7 +228,17 @@ a { color: inherit; }
   .appbar .btn-icon { margin-left: auto; }
   /* Clipped, not display: none — the label is still the button's accessible name. */
   .btn .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .output .band .range { display: none; }
+  .output .band .range, .output .band .grow { display: none; }
+  /* Dissolved so the pencil can sit after "Remove split", next to download. */
+  .output .band .tag { display: contents; }
+  .output .band .tag > svg { display: none; }
+  .output .band .tag b { flex: 1; min-width: 0; font: 600 12px/1.4 var(--mono); color: var(--accent); }
+  .output .band .rename { display: grid; order: 1; flex: none; width: 35px; height: 27px; opacity: 1;
+    border: 1px solid var(--rule); border-radius: 5px; color: var(--ink-2); }
+  .output .band .rename svg { width: 15px; height: 15px; }
+  .output .band .btn-accent { order: 2; }
+  /* iOS zooms the page into any focused field below 16px. */
+  .output .band .rename-field { flex: 1; width: 0; min-width: 0; max-width: none; height: 27px; font-size: 16px; }
   .aside { display: none; }
   .footer { flex-wrap: wrap; row-gap: 8px; padding: 12px 16px; }
 }

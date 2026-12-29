@@ -23,6 +23,14 @@ const labelHidden = (label: string) => {
   return span !== null && getComputedStyle(span).position === 'absolute'
 }
 const display = (selector: string) => getComputedStyle(host.querySelector(selector)!).display
+const rename = async (name: string) => {
+  await act(async () => host.querySelector<HTMLElement>('.rename')!.click())
+  const field = host.querySelector<HTMLInputElement>('.rename-field')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, name)
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+}
 
 beforeEach(async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -61,12 +69,34 @@ describe('on a phone', () => {
 
   it('hides the page range', () => expect(display('.range')).toBe('none'))
   it('hides the detail rail', () => expect(display('.aside')).toBe('none'))
+  it('hides the scissors in front of the file name', () => expect(display('.tag > svg')).toBe('none'))
+  it('shows the rename button without hovering', () =>
+    expect(getComputedStyle(host.querySelector('.rename')!).opacity).toBe('1'))
+  it('confirms a new file name with the check button', async () => {
+    await rename('invoice')
+    expect(display('.rename-done')).toBe('grid')
+    await act(async () => host.querySelector<HTMLElement>('.rename-done')!.click())
+    expect(host.querySelector('.rename-field')).toBeNull()
+    expect(host.querySelector('.tag b')!.textContent).toBe('invoice.pdf')
+  })
+  it('keeps the field focused while the check button is pressed', async () => {
+    await rename('invoice')
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    await act(async () => host.querySelector('.rename-done')!.dispatchEvent(press))
+    expect(press.defaultPrevented).toBe(true)
+  })
   it('gives the title a row of its own', () =>
     expect(getComputedStyle(host.querySelector('.wordmark')!).flexBasis).toBe('100%'))
 })
 
 describe('on a desktop', () => {
   beforeEach(() => resize(1280))
+
+  it('shows the scissors in front of the file name', () => expect(display('.tag > svg')).not.toBe('none'))
+  it('has no check button while renaming', async () => {
+    await rename('invoice')
+    expect(display('.rename-done')).toBe('none')
+  })
 
   it.each(['Undo', 'Redo', 'Clear', 'Remove split', 'Download PDF'])('shows the "%s" label', label => {
     expect(labelHidden(label)).toBe(false)

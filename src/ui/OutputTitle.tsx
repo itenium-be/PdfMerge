@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { PencilGlyph, ScissorsGlyph } from './glyphs'
+import { CheckGlyph, PencilGlyph, ScissorsGlyph } from './glyphs'
 
 type Props = {
   name: string
@@ -47,6 +47,10 @@ export function OutputTitle({ name, onRename }: Props) {
           if (e.key === 'Escape') setDraft(null)
         }}
       />
+      {/* Pressing it must not blur the field: that commits, and the click then lands on the pencil that takes its place. */}
+      <button className="rename rename-done" onMouseDown={e => e.preventDefault()} onClick={commit} aria-label="Save file name">
+        <CheckGlyph />
+      </button>
     </span>
   )
 }
