@@ -40,14 +40,16 @@ export const splitBefore = (pages: readonly PageRef[], at: number): PageRef[] =>
 export const joinAt = (pages: readonly PageRef[], at: number): PageRef[] =>
   pages.map((page, i) => (i === at ? { ...page, cut: false } : page))
 
+/** Where moved pages end up once they are out of the list; `to` is the gap before that page, or the list's length for the end. */
+export const landingIndex = (moving: readonly number[], to: number): number =>
+  to - new Set(moving.filter(i => i < to)).size
+
 export function movePages(pages: readonly PageRef[], moving: readonly number[], to: number): PageRef[] {
   const picked = new Set(moving)
-  const target = pages[to]
   /* A moved page no longer starts the output it was named for, so the name goes with the cut. */
   const carried = pages.filter((_, i) => picked.has(i)).map(page => ({ ...page, cut: false, name: undefined }))
   const rest = pages.filter((_, i) => !picked.has(i))
-  const at = rest.indexOf(target)
-  const insert = at === -1 ? rest.length : at
+  const insert = landingIndex(moving, to)
   return normalize([...rest.slice(0, insert), ...carried, ...rest.slice(insert)])
 }
 

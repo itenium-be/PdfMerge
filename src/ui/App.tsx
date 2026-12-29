@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { joinAt, movePages, nameOutput, outputs as toOutputs, removePages, rotatePages, splitBefore } from '../model/pages'
+import { joinAt, landingIndex, movePages, nameOutput, outputs as toOutputs, removePages, rotatePages, splitBefore } from '../model/pages'
 import type { PageRef } from '../model/pages'
 import { outputNames } from '../model/naming'
 import { loadDocument } from '../pdf/load'
@@ -14,6 +14,8 @@ import { AddFileGlyph, GithubGlyph, IteniumLogo, Mark, MoonGlyph, RedoGlyph, Sun
 import { OutputTitle } from './OutputTitle'
 import { PageCard } from './PageCard'
 import { DetailRail } from './DetailRail'
+import { dropTarget } from './dropTarget'
+import type { DropTarget } from './dropTarget'
 import { useHistory } from './useHistory'
 
 const REPO = 'https://github.com/itenium-be/PdfMerge'
@@ -29,6 +31,7 @@ export function App() {
   const [focused, setFocused] = useState<number | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
   const [dropping, setDropping] = useState(false)
+  const [dropAt, setDropAt] = useState<DropTarget | null>(null)
   const [busy, setBusy] = useState(false)
   const { present: pages, set: setPages, undo, redo, canUndo, canRedo } = useHistory<PageRef[]>([])
 
@@ -109,12 +112,11 @@ export function App() {
     setFocused(next.length ? Math.min(indices[0], next.length - 1) : null)
   }, [edit, pages])
 
-  const move = useCallback((from: number, to: number) => {
+  const move = useCallback((from: number, { card, after }: DropTarget) => {
     const moving = selected.includes(from) ? selected : [from]
-    if (moving.includes(to)) return
-    /* Where the block lands: the target's position once the moved pages are out of the list. */
-    const rest = pages.filter((_, i) => !moving.includes(i))
-    const at = rest.indexOf(pages[to]) === -1 ? rest.length : rest.indexOf(pages[to])
+    if (moving.includes(card)) return
+    const to = after ? card + 1 : card
+    const at = landingIndex(moving, to)
     edit(movePages(pages, moving, to), moving.length > 1 ? moving.map((_, i) => at + i) : [])
     setFocused(at)
   }, [edit, pages, selected])
@@ -150,6 +152,16 @@ export function App() {
     if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files)
   }
 
+  const targetIn = (e: React.DragEvent, start: number): DropTarget => {
+    const cards = Array.from(e.currentTarget.children, c => c.getBoundingClientRect())
+    const { card, after } = dropTarget(cards, e.clientX, e.clientY)
+    return { card: start + card, after }
+  }
+
+  const endDrag = () => {
+    dragFrom.current = null
+    setDropAt(null)
+  }
 
   return (
     <div
@@ -246,7 +258,24 @@ export function App() {
                     Download PDF
                   </button>
                 </div>
-                <div className="pgrid">
+                <div
+                  className="pgrid"
+                  onDragOver={e => {
+                    if (dragFrom.current === null) return
+                    e.preventDefault()
+                    const next = targetIn(e, output.start)
+                    setDropAt(at => (at?.card === next.card && at.after === next.after ? at : next))
+                  }}
+                  onDragLeave={e => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropAt(null)
+                  }}
+                  onDrop={e => {
+                    if (dragFrom.current === null) return
+                    e.preventDefault()
+                    move(dragFrom.current, targetIn(e, output.start))
+                    endDrag()
+                  }}
+                >
                   {output.pages.map((page, pi) => {
                     const index = output.start + pi
                     return (
@@ -266,7 +295,8 @@ export function App() {
                         onRemove={i => remove([i])}
                         onSplit={i => edit(splitBefore(pages, i), selected)}
                         onDragStart={i => { dragFrom.current = i }}
-                        onDropOn={i => dragFrom.current !== null && move(dragFrom.current, i)}
+                        onDragEnd={endDrag}
+                        drop={dropAt?.card !== index ? undefined : dropAt.after ? 'after' : 'before'}
                       />
                     )
                   })}

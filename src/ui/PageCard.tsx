@@ -1,4 +1,3 @@
-import type { DragEvent } from 'react'
 import type { LoadedDoc } from '../pdf/load'
 import type { PageRef } from '../model/pages'
 import { CloseGlyph, RotateRight, ScissorsGlyph } from './glyphs'
@@ -20,18 +19,14 @@ type Props = {
   onRemove: (index: number) => void
   onSplit: (index: number) => void
   onDragStart: (index: number) => void
-  onDropOn: (index: number) => void
+  onDragEnd: () => void
+  /** The edge a dragged page would land on if dropped now. */
+  drop?: 'before' | 'after'
 }
 
 export function PageCard(props: Props) {
   const { page, index, position, doc, color, selected, focused, canSplit } = props
   const thumb = useThumbnail(doc, page.page)
-
-  const allowDrop = (e: DragEvent) => {
-    e.preventDefault()
-    e.currentTarget.classList.add('dropbefore')
-  }
-  const clearDrop = (e: DragEvent) => e.currentTarget.classList.remove('dropbefore')
 
   return (
     <article
@@ -40,19 +35,16 @@ export function PageCard(props: Props) {
       data-index={index}
       data-sel={selected}
       data-focus={focused}
+      data-drop={props.drop}
       onClick={e => props.onFocus(index, e.ctrlKey || e.metaKey || e.shiftKey)}
       onDragStart={e => {
         e.dataTransfer.effectAllowed = 'move'
         e.currentTarget.classList.add('dragging')
         props.onDragStart(index)
       }}
-      onDragEnd={e => e.currentTarget.classList.remove('dragging')}
-      onDragOver={allowDrop}
-      onDragLeave={clearDrop}
-      onDrop={e => {
-        clearDrop(e)
-        e.preventDefault()
-        props.onDropOn(index)
+      onDragEnd={e => {
+        e.currentTarget.classList.remove('dragging')
+        props.onDragEnd()
       }}
     >
       {canSplit && (

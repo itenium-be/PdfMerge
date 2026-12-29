@@ -65,6 +65,16 @@ describe('movePages', () => {
     expect(seq(pages)).toBe('a2 a3 a1')
   })
 
+  test('stays in the gap it was dropped in when the page after that gap moves too', () => {
+    const pages = movePages([p('a', 1), p('a', 2), p('a', 3), p('a', 4)], [1, 3], 1)
+    expect(seq(pages)).toBe('a1 a2 a4 a3')
+  })
+
+  test('lands at the end of an output when dropped before the next cut', () => {
+    const pages = movePages([p('a', 1), p('a', 2), p('a', 3, { cut: true })], [0], 2)
+    expect(outputs(pages).map(ids)).toEqual(['a2 a1', 'a3'])
+  })
+
   test('never leaves a cut on the first page', () => {
     const pages = movePages([p('a', 1), p('a', 2), p('a', 3, { cut: true })], [0, 1], 3)
     expect(outputs(pages).map(ids)).toEqual(['a3 a1 a2'])

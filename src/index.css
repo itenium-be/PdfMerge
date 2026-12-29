@@ -126,8 +126,9 @@ a { color: inherit; }
 .pcard[data-sel='true'] { border-color: var(--sel); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sel) 22%, transparent); }
 .pcard[data-focus='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
 .pcard.dragging { opacity: .3; }
-.pcard.dropbefore::before { content: ''; position: absolute; left: -7px; top: 0; bottom: 0; width: 3px;
+.pcard[data-drop]::before { content: ''; position: absolute; left: -7px; top: 0; bottom: 0; width: 3px;
   border-radius: 2px; background: var(--sel); }
+.pcard[data-drop='after']::before { left: auto; right: -7px; }
 .pcard .frame { position: relative; overflow: hidden; border-radius: 3px; box-shadow: 0 1px 3px rgb(21 22 27 / .18); }
 
 .thumb { display: block; width: 100%; aspect-ratio: 1 / 1.414; object-fit: contain; background: #FFF;
