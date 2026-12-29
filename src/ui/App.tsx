@@ -7,7 +7,6 @@ import type { LoadedDoc } from '../pdf/load'
 import { buildPdf } from '../pdf/build'
 import { verifyBuild } from '../pdf/verify'
 import { saveBytes } from '../pdf/download'
-import { forget } from '../pdf/thumbs'
 import { applyTheme, initTheme } from '../state/theme'
 import type { Theme } from '../state/theme'
 import { AddFileGlyph, GithubGlyph, IteniumLogo, Mark, MoonGlyph, RedoGlyph, SunGlyph, UndoGlyph } from './glyphs'
@@ -27,6 +26,7 @@ type Notice = { kind: 'warn' | 'ok'; text: string }
 
 export function App() {
   const [theme, setTheme] = useState<Theme>('light')
+  /* Never pruned: undo can bring back pages of any document that was ever loaded. */
   const [docs, setDocs] = useState<LoadedDoc[]>([])
   const [selected, setSelected] = useState<number[]>([])
   const [focused, setFocused] = useState<number | null>(null)
@@ -103,12 +103,6 @@ export function App() {
 
   const remove = useCallback((indices: number[]) => {
     const next = removePages(pages, indices)
-    const gone = new Set(indices.map(i => pages[i].docId))
-    const stillUsed = new Set(next.map(p => p.docId))
-    gone.forEach(id => {
-      if (!stillUsed.has(id)) forget(id)
-    })
-    setDocs(current => current.filter(d => stillUsed.has(d.id)))
     edit(next)
     setFocused(next.length ? Math.min(indices[0], next.length - 1) : null)
   }, [edit, pages])

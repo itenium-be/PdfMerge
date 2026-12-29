@@ -58,9 +58,3 @@ async function render(doc: LoadedDoc, pageNumber: number): Promise<string> {
   await page.render({ canvas, canvasContext: canvas.getContext('2d')!, viewport }).promise
   return canvas.toDataURL('image/png')
 }
-
-export function forget(docId: string) {
-  void documents.get(docId)?.destroy()
-  documents.delete(docId)
-  for (const key of thumbs.keys()) if (key.startsWith(docId + ':')) thumbs.delete(key)
-}
