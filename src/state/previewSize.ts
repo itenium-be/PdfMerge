@@ -1,6 +1,6 @@
 const KEY = 'pdfworkbench.preview-size.v1'
 
-/** Minimum card widths in CSS pixels; each one changes the column count at the full 1240px shell. */
+/** Minimum card widths in CSS pixels; each one changes the column count at the full 1840px shell. */
 export const SIZES = [100, 128, 180, 260, 400]
 export const DEFAULT_SIZE = 1
 
