@@ -10,7 +10,7 @@ import { verifyBuild } from '../pdf/verify'
 import { saveBytes } from '../pdf/download'
 import { applyTheme, initTheme } from '../state/theme'
 import type { Theme } from '../state/theme'
-import { SIZES, readPreviewSize, renderWidth, storePreviewSize } from '../state/previewSize'
+import { SIZES, nextSize, readPreviewSize, renderWidth, storePreviewSize } from '../state/previewSize'
 import { AddFileGlyph, EraserGlyph, GithubGlyph, IteniumLogo, JoinGlyph, Mark, MinusGlyph, MoonGlyph, PlusGlyph, RedoGlyph, SunGlyph, UndoGlyph } from './glyphs'
 import { OutputTitle } from './OutputTitle'
 import { PageCard } from './PageCard'
@@ -18,6 +18,7 @@ import { DetailRail } from './DetailRail'
 import { DownloadButton } from './DownloadButton'
 import { dropTarget } from './dropTarget'
 import type { DropTarget } from './dropTarget'
+import { useGrid } from './useGrid'
 import { useHistory } from './useHistory'
 
 const REPO = 'https://github.com/itenium-be/PdfMerge'
@@ -47,8 +48,11 @@ export function App() {
     setTheme(next)
   }
 
-  const resizePreviews = (by: number) => {
-    const next = previewSize + by
+  const { grid, canvasRef } = useGrid()
+  const smaller = nextSize(previewSize, -1, grid)
+  const larger = nextSize(previewSize, 1, grid)
+  const resizePreviews = (next: number | null) => {
+    if (next === null) return
     storePreviewSize(next)
     setPreviewSize(next)
   }
@@ -232,8 +236,8 @@ export function App() {
         <div className="btn-pair" role="group" aria-label="Preview size">
           <button
             className="btn btn-ghost btn-sm btn-icon"
-            onClick={() => resizePreviews(-1)}
-            disabled={pages.length === 0 || previewSize === 0}
+            onClick={() => resizePreviews(smaller)}
+            disabled={pages.length === 0 || smaller === null}
             title="Smaller previews"
             aria-label="Smaller previews"
           >
@@ -241,8 +245,8 @@ export function App() {
           </button>
           <button
             className="btn btn-ghost btn-sm btn-icon"
-            onClick={() => resizePreviews(1)}
-            disabled={pages.length === 0 || previewSize === SIZES.length - 1}
+            onClick={() => resizePreviews(larger)}
+            disabled={pages.length === 0 || larger === null}
             title="Larger previews"
             aria-label="Larger previews"
           >
@@ -280,7 +284,7 @@ export function App() {
         </div>
       ) : (
         <div className="work">
-          <div className="canvas" style={{ '--card': `${SIZES[previewSize]}px` } as CSSProperties}>
+          <div className="canvas" ref={canvasRef} style={{ '--card': `${SIZES[previewSize]}px` } as CSSProperties}>
             {outputs.map((output, oi) => (
               <section className="output" key={output.start} data-alt={oi % 2}>
                 <div className="band">

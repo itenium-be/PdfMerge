@@ -4,6 +4,20 @@ const KEY = 'pdfworkbench.preview-size.v1'
 export const SIZES = [100, 128, 180, 260, 400]
 export const DEFAULT_SIZE = 1
 
+/** The space the cards are laid out in; `scale` is the stylesheet's correction of the minimum widths. */
+export type Grid = { width: number; gap: number; scale: number }
+
+const columns = (size: number, { width, gap, scale }: Grid) =>
+  Math.max(1, Math.floor((width + gap) / (SIZES[size] * scale + gap)))
+
+/** The nearest size that looks different: on a narrow grid several sizes give the same number of columns. */
+export function nextSize(size: number, by: 1 | -1, grid: Grid | null): number | null {
+  for (let next = size + by; next in SIZES; next += by) {
+    if (!grid || columns(next, grid) !== columns(size, grid)) return next
+  }
+  return null
+}
+
 /* Few widths on purpose: every distinct one is another render of every page. */
 const RENDER_WIDTHS = [320, 640, 960]
 

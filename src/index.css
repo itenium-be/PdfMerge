@@ -105,7 +105,7 @@ a { color: inherit; }
 
 /* ---------- work area ---------- */
 .work { display: grid; grid-template-columns: minmax(0, 1fr) 296px; flex: 1; min-height: 0; }
-.canvas { padding: 16px 18px 110px; display: flex; flex-direction: column; gap: 14px; align-content: start; }
+.canvas { --card-scale: 1; padding: 16px 18px 110px; display: flex; flex-direction: column; gap: 14px; align-content: start; }
 
 .output { border: 1px solid var(--rule-2); border-radius: 10px; overflow: hidden; }
 .output[data-alt='1'] { background: var(--sunk); }
@@ -123,7 +123,7 @@ a { color: inherit; }
   background: var(--surface); color: var(--ink); font: 500 12px var(--mono); padding: 4px 7px; outline: 0; }
 .output .band .range { font: 400 11px var(--mono); color: var(--ink-3); }
 .output .band .btn { height: 27px; font-size: 11.5px; padding: 0 9px; }
-.output .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card), 100%), 1fr)); gap: 14px 12px; padding: 14px 12px; }
+.output .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card) * var(--card-scale), 100%), 1fr)); gap: 14px 12px; padding: 14px 12px; }
 
 .pcard { position: relative; border: 1px solid var(--rule-2); border-radius: 7px; background: var(--surface);
   padding: 7px 7px 6px; cursor: grab; text-align: left; font: inherit; color: inherit; }
@@ -219,7 +219,7 @@ a { color: inherit; }
   .work { grid-template-columns: minmax(0, 1fr); }
   .aside { border-left: 0; border-top: 1px solid var(--rule); }
   .aside .sticky { position: static; }
-  .output .pgrid { grid-template-columns: repeat(auto-fill, minmax(min(var(--card) * .8125, 100%), 1fr)); }
+  .canvas { --card-scale: .8125; }
 }
 @media (max-width: 720px) {
   .appbar { flex-wrap: wrap; gap: 8px; padding: 12px 16px; }
