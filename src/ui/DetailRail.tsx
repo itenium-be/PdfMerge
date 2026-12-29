@@ -3,6 +3,8 @@ import type { Output, PageRef } from '../model/pages'
 import { RotateLeft, RotateRight } from './glyphs'
 import { useThumbnail } from './useThumbnail'
 
+const RAIL_WIDTH = 320
+
 type Props = {
   pages: readonly PageRef[]
   docs: Record<string, LoadedDoc>
@@ -85,7 +87,7 @@ export function DetailRail({ pages, docs, outputs, focused, selected, onRotate, 
 }
 
 function Preview({ doc, page }: { doc: LoadedDoc; page: PageRef }) {
-  const thumb = useThumbnail(doc, page.page)
+  const thumb = useThumbnail(doc, page.page, RAIL_WIDTH)
   return (
     <div className="stage">
       {thumb

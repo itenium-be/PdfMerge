@@ -10,6 +10,8 @@ type Props = {
   position: number
   doc: LoadedDoc
   color: string
+  /** Pixels to render the preview at. */
+  renderWidth: number
   selected: boolean
   focused: boolean
   canSplit: boolean
@@ -26,7 +28,7 @@ type Props = {
 
 export function PageCard(props: Props) {
   const { page, index, position, doc, color, selected, focused, canSplit } = props
-  const thumb = useThumbnail(doc, page.page)
+  const thumb = useThumbnail(doc, page.page, props.renderWidth)
 
   return (
     <article

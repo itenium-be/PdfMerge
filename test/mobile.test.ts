@@ -55,7 +55,7 @@ it('shows an icon on the "Remove split" button', () => {
 describe('on a phone', () => {
   beforeEach(() => resize(390))
 
-  it.each(['Undo', 'Redo', 'Remove split', 'Download PDF'])('hides the "%s" label', label => {
+  it.each(['Undo', 'Redo', 'Clear', 'Remove split', 'Download PDF'])('hides the "%s" label', label => {
     expect(labelHidden(label)).toBe(true)
   })
 
@@ -68,7 +68,7 @@ describe('on a phone', () => {
 describe('on a desktop', () => {
   beforeEach(() => resize(1280))
 
-  it.each(['Undo', 'Redo', 'Remove split', 'Download PDF'])('shows the "%s" label', label => {
+  it.each(['Undo', 'Redo', 'Clear', 'Remove split', 'Download PDF'])('shows the "%s" label', label => {
     expect(labelHidden(label)).toBe(false)
   })
 

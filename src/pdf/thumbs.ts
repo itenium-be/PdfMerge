@@ -2,8 +2,6 @@ import type { getDocument as GetDocument } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import type { LoadedDoc } from './load'
 
-const WIDTH = 320
-
 /* pdf.js is the heaviest thing here: it only loads once a page actually needs a thumbnail. */
 let pdfjs: Promise<{ getDocument: typeof GetDocument }> | null = null
 const library = () => {
@@ -32,12 +30,12 @@ const open = async (doc: LoadedDoc) => {
   return task.promise
 }
 
-/** Renders one page to a PNG data URL, once per page for the lifetime of the tab. */
-export function thumbnail(doc: LoadedDoc, pageNumber: number): Promise<string> {
-  const key = `${doc.id}:${pageNumber}`
+/** Renders one page to a PNG data URL, once per page and width for the lifetime of the tab. */
+export function thumbnail(doc: LoadedDoc, pageNumber: number, width: number): Promise<string> {
+  const key = doc.kind === 'pdf' ? `${doc.id}:${pageNumber}:${width}` : doc.id
   let pending = thumbs.get(key)
   if (!pending) {
-    pending = doc.kind === 'pdf' ? render(doc, pageNumber) : asImage(doc)
+    pending = doc.kind === 'pdf' ? render(doc, pageNumber, width) : asImage(doc)
     thumbs.set(key, pending)
   }
   return pending
@@ -47,10 +45,10 @@ export function thumbnail(doc: LoadedDoc, pageNumber: number): Promise<string> {
 const asImage = async (doc: LoadedDoc) =>
   URL.createObjectURL(new Blob([doc.bytes as BlobPart], { type: doc.kind === 'png' ? 'image/png' : 'image/jpeg' }))
 
-async function render(doc: LoadedDoc, pageNumber: number): Promise<string> {
+async function render(doc: LoadedDoc, pageNumber: number, width: number): Promise<string> {
   const pdf = await open(doc)
   const page = await pdf.getPage(pageNumber)
-  const scale = WIDTH / page.getViewport({ scale: 1 }).width
+  const scale = width / page.getViewport({ scale: 1 }).width
   const viewport = page.getViewport({ scale })
   const canvas = document.createElement('canvas')
   canvas.width = Math.ceil(viewport.width)

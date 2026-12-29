@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { joinAt, landingIndex, movePages, nameOutput, outputs as toOutputs, removePages, rotatePages, splitBefore } from '../model/pages'
 import type { PageRef } from '../model/pages'
 import { outputNames } from '../model/naming'
@@ -9,7 +10,8 @@ import { verifyBuild } from '../pdf/verify'
 import { saveBytes } from '../pdf/download'
 import { applyTheme, initTheme } from '../state/theme'
 import type { Theme } from '../state/theme'
-import { AddFileGlyph, EraserGlyph, GithubGlyph, IteniumLogo, JoinGlyph, Mark, MoonGlyph, RedoGlyph, SunGlyph, UndoGlyph } from './glyphs'
+import { SIZES, readPreviewSize, renderWidth, storePreviewSize } from '../state/previewSize'
+import { AddFileGlyph, EraserGlyph, GithubGlyph, IteniumLogo, JoinGlyph, Mark, MinusGlyph, MoonGlyph, PlusGlyph, RedoGlyph, SunGlyph, UndoGlyph } from './glyphs'
 import { OutputTitle } from './OutputTitle'
 import { PageCard } from './PageCard'
 import { DetailRail } from './DetailRail'
@@ -26,6 +28,7 @@ type Notice = { kind: 'warn' | 'ok'; text: string }
 
 export function App() {
   const [theme, setTheme] = useState<Theme>('light')
+  const [previewSize, setPreviewSize] = useState(readPreviewSize)
   /* Never pruned: undo can bring back pages of any document that was ever loaded. */
   const [docs, setDocs] = useState<LoadedDoc[]>([])
   const [selected, setSelected] = useState<number[]>([])
@@ -42,6 +45,12 @@ export function App() {
     const next = theme === 'dark' ? 'light' : 'dark'
     applyTheme(next)
     setTheme(next)
+  }
+
+  const resizePreviews = (by: number) => {
+    const next = previewSize + by
+    storePreviewSize(next)
+    setPreviewSize(next)
   }
 
   const byId = useMemo(() => Object.fromEntries(docs.map(d => [d.id, d])), [docs])
@@ -218,8 +227,28 @@ export function App() {
           disabled={busy || pages.length === 0}
           title="Remove all pages"
         >
-          <EraserGlyph /> Clear
+          <EraserGlyph /> <span className="label">Clear</span>
         </button>
+        <div className="btn-pair" role="group" aria-label="Preview size">
+          <button
+            className="btn btn-ghost btn-sm btn-icon"
+            onClick={() => resizePreviews(-1)}
+            disabled={pages.length === 0 || previewSize === 0}
+            title="Smaller previews"
+            aria-label="Smaller previews"
+          >
+            <MinusGlyph />
+          </button>
+          <button
+            className="btn btn-ghost btn-sm btn-icon"
+            onClick={() => resizePreviews(1)}
+            disabled={pages.length === 0 || previewSize === SIZES.length - 1}
+            title="Larger previews"
+            aria-label="Larger previews"
+          >
+            <PlusGlyph />
+          </button>
+        </div>
         <button
           className="btn btn-ghost btn-sm btn-icon"
           onClick={toggleTheme}
@@ -251,7 +280,7 @@ export function App() {
         </div>
       ) : (
         <div className="work">
-          <div className="canvas">
+          <div className="canvas" style={{ '--card': `${SIZES[previewSize]}px` } as CSSProperties}>
             {outputs.map((output, oi) => (
               <section className="output" key={output.start} data-alt={oi % 2}>
                 <div className="band">
@@ -298,6 +327,7 @@ export function App() {
                         position={pi + 1}
                         doc={byId[page.docId]}
                         color={colors[page.docId]}
+                        renderWidth={renderWidth(previewSize)}
                         selected={selected.includes(index)}
                         focused={focused === index}
                         canSplit={index > 0}

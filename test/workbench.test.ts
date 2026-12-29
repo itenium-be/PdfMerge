@@ -5,7 +5,7 @@ import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../src/ui/App'
 
-vi.mock('../src/pdf/thumbs', () => ({ thumbnail: async () => 'data:,' }))
+vi.mock('../src/pdf/thumbs', () => ({ thumbnail: async (_doc: unknown, _page: number, width: number) => `data:,${width}` }))
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
 
@@ -27,6 +27,7 @@ const add = async (...names: string[]) => {
 }
 
 beforeEach(async () => {
+  localStorage.clear()
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   host = document.body.appendChild(document.createElement('div'))
   root = createRoot(host)
@@ -90,5 +91,48 @@ describe('remove', () => {
     await click('Remove page 1')
     await click('Undo')
     expect(pages()).toEqual(['a.png', 'b.png'])
+  })
+})
+
+describe('preview size', () => {
+  const card = () => host.querySelector<HTMLElement>('.canvas')!.style.getPropertyValue('--card')
+  const src = () => host.querySelector('.pcard img')!.getAttribute('src')
+
+  it('has nothing to resize on an empty workbench', () => {
+    expect(button('Larger previews').disabled).toBe(true)
+    expect(button('Smaller previews').disabled).toBe(true)
+  })
+
+  it('grows and shrinks the cards', async () => {
+    await add('a.png')
+    expect(card()).toBe('128px')
+    await click('Larger previews')
+    expect(card()).toBe('180px')
+    await click('Smaller previews')
+    await click('Smaller previews')
+    expect(card()).toBe('100px')
+  })
+
+  it('stops at both ends', async () => {
+    await add('a.png')
+    await click('Smaller previews')
+    expect(button('Smaller previews').disabled).toBe(true)
+    for (let i = 0; i < 4; i++) await click('Larger previews')
+    expect(card()).toBe('400px')
+    expect(button('Larger previews').disabled).toBe(true)
+  })
+
+  it('renders larger previews sharper', async () => {
+    await add('a.png')
+    expect(src()).toBe('data:,320')
+    for (let i = 0; i < 3; i++) await click('Larger previews')
+    expect(src()).toBe('data:,960')
+  })
+
+  it('is not an edit', async () => {
+    await add('a.png')
+    await click('Larger previews')
+    await click('Undo')
+    expect(pages()).toEqual([])
   })
 })
